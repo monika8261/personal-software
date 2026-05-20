@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduTrack — Student Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0d0f12;--bg2:#141820;--bg3:#1a1f2b;--bg4:#222836;--fg:#e8eaf0;--fgm:#7a8194;--fgd:#4a5068;--ac:#00d4aa;--acg:rgba(0,212,170,.15);--acs:rgba(0,212,170,.08);--warn:#f59e0b;--danger:#ef4444;--dangers:rgba(239,68,68,.1);--ok:#10b981;--info:#3b82f6;--brd:#232a3a;--brd2:#2d3548;--r:12px;--rs:8px;--sh:0 4px 24px rgba(0,0,0,.3);--sh2:0 12px 48px rgba(0,0,0,.4)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg);overflow-x:hidden;min-height:100vh}
+body::before{content:'';position:fixed;top:-200px;right:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(0,212,170,.06)0%,transparent 70%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;bottom:-200px;left:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(245,158,11,.04)0%,transparent 70%);pointer-events:none;z-index:0}
+.auth-screen{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:var(--bg);transition:opacity .4s,visibility .4s}
+.auth-screen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.auth-bg{position:absolute;inset:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.15;animation:orbF 8s ease-in-out infinite}
+.orb:nth-child(1){width:400px;height:400px;background:var(--ac);top:-100px;left:-100px}
+.orb:nth-child(2){width:350px;height:350px;background:var(--warn);bottom:-80px;right:-80px;animation-delay:-3s}
+.orb:nth-child(3){width:250px;height:250px;background:#8b5cf6;top:50%;left:60%;animation-delay:-5s}
+@keyframes orbF{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-20px) scale(1.1)}}
+.auth-card{position:relative;z-index:1;background:var(--bg3);border:1px solid var(--brd);border-radius:20px;padding:40px;width:440px;max-width:95vw;box-shadow:var(--sh2)}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:32px}
+.auth-bi{width:44px;height:44px;background:linear-gradient(135deg,var(--ac),#00a88a);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#0d0f12;box-shadow:0 4px 16px rgba(0,212,170,.25)}
+.auth-brand h2{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;letter-spacing:-.5px}
+.auth-brand h2 span{color:var(--ac)}
+.auth-sub{font-size:14px;color:var(--fgm);margin-bottom:28px;line-height:1.5}
+.auth-tabs{display:flex;gap:4px;background:var(--bg2);padding:4px;border-radius:10px;margin-bottom:8px}
+.auth-tab{flex:1;padding:10px;text-align:center;border:none;background:none;color:var(--fgm);font-size:13px;font-weight:600;font-family:inherit;border-radius:8px;cursor:pointer;transition:all .2s}
+.auth-tab.active{background:var(--bg4);color:var(--fg)}
+.fg{display:flex;flex-direction:column;gap:6px}
+.fl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--fgm)}
+.fi{padding:11px 14px;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--rs);color:var(--fg);font-size:14px;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+.fi:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acg)}
+.fi.err{border-color:var(--danger)}
+.fs{padding:11px 14px;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--rs);color:var(--fg);font-size:14px;font-family:inherit;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%237a8194' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;transition:border-color .2s;width:100%}
+.fs:focus{border-color:var(--ac)}.fs option{background:var(--bg3)}
+.fe{font-size:11px;color:var(--danger);display:none}.fe.show{display:block}
+.pw-wrap{position:relative}
+.pw-tog{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--fgd);cursor:pointer;font-size:14px;padding:4px}
+.pw-tog:hover{color:var(--fgm)}
+.auth-ft{text-align:center;margin-top:16px;font-size:13px;color:var(--fgm)}
+.auth-ft a{color:var(--ac);cursor:pointer;text-decoration:none;font-weight:600}
+.auth-ft a:hover{text-decoration:underline}
+.creds{margin-top:12px;padding:12px;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--rs);font-size:11px;color:var(--fgd);line-height:1.8}
+.creds strong{color:var(--fgm)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border:none;border-radius:var(--rs);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-p{background:var(--ac);color:#0d0f12;box-shadow:0 2px 12px rgba(0,212,170,.2)}
+.btn-p:hover{background:#00e6b8;box-shadow:0 4px 20px rgba(0,212,170,.3);transform:translateY(-1px)}
+.btn-s{background:var(--bg3);color:var(--fgm);border:1px solid var(--brd)}
+.btn-s:hover{background:var(--bg4);color:var(--fg)}
+.btn-d{background:var(--dangers);color:var(--danger)}
+.btn-d:hover{background:rgba(239,68,68,.2)}
+.btn-sm{padding:7px 14px;font-size:12px;gap:6px}
+.btn-i{width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--brd);background:var(--bg3);color:var(--fgm);cursor:pointer;transition:all .2s;font-size:13px}
+.btn-i:hover{background:var(--bg4);color:var(--fg)}
+.btn-i.dng:hover{background:var(--dangers);color:var(--danger);border-color:rgba(239,68,68,.3)}
+.app{display:none;min-height:100vh;position:relative;z-index:1}
+.app.show{display:flex}
+.sidebar{width:260px;background:var(--bg2);border-right:1px solid var(--brd);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform .3s}
+.sb-brand{padding:24px;border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:12px}
+.sb-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--ac),#00a88a);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#0d0f12;box-shadow:0 4px 16px rgba(0,212,170,.25)}
+.sb-text{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700}
+.sb-text span{color:var(--ac)}
+.sb-role{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;padding:4px 10px;border-radius:6px;margin-top:2px;display:inline-block}
+.sb-role.admin{background:var(--acg);color:var(--ac)}
+.sb-role.student{background:rgba(59,130,246,.12);color:var(--info)}
+.sb-nav{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.sb-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--fgd);padding:14px 12px 6px}
+.sb-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--rs);cursor:pointer;transition:all .2s;color:var(--fgm);font-size:13px;font-weight:500;border:none;background:none;width:100%;text-align:left;font-family:inherit;position:relative}
+.sb-item i{width:18px;text-align:center;font-size:14px}
+.sb-item:hover{background:var(--acs);color:var(--fg)}
+.sb-item.active{background:var(--acg);color:var(--ac)}
+.sb-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--ac);border-radius:0 3px 3px 0}
+.sb-badge{margin-left:auto;background:var(--ac);color:#0d0f12;font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px}
+.sb-footer{padding:12px;border-top:1px solid var(--brd)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--rs);cursor:pointer;transition:background .2s}
+.sb-user:hover{background:var(--bg3)}
+.sb-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.sb-uname{font-size:13px;font-weight:600}
+.sb-urole{font-size:11px;color:var(--fgm)}
+.sb-logout{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--rs);cursor:pointer;color:var(--danger);font-size:13px;font-weight:500;border:none;background:none;width:100%;font-family:inherit;transition:background .2s;margin-top:6px}
+.sb-logout:hover{background:var(--dangers)}
+.main{flex:1;margin-left:260px;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(13,15,18,.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--brd);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.topbar-l{display:flex;align-items:center;gap:14px}
+.menu-tog{display:none;background:none;border:none;color:var(--fg);font-size:20px;cursor:pointer;padding:4px}
+.pg-title{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;letter-spacing:-.3px}
+.topbar-r{display:flex;align-items:center;gap:10px}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--rs);padding:8px 14px;min-width:240px;transition:border-color .2s}
+.search-box:focus-within{border-color:var(--ac)}
+.search-box i{color:var(--fgd);font-size:13px}
+.search-box input{background:none;border:none;outline:none;color:var(--fg);font-size:13px;font-family:inherit;width:100%}
+.search-box input::placeholder{color:var(--fgd)}
+.tb-btn{width:36px;height:36px;border-radius:var(--rs);border:1px solid var(--brd);background:var(--bg3);color:var(--fgm);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;font-size:14px;position:relative}
+.tb-btn:hover{background:var(--bg4);color:var(--fg)}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--danger);border-radius:50%;border:2px solid var(--bg3)}
+.pg-content{padding:24px 28px}
+.pg-sec{display:none;animation:fadeUp .35s ease}.pg-sec.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.st-card{background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r);padding:20px;position:relative;overflow:hidden;transition:all .3s}
+.st-card:hover{border-color:var(--brd2);transform:translateY(-2px);box-shadow:var(--sh)}
+.st-card::after{content:'';position:absolute;top:0;right:0;width:70px;height:70px;border-radius:50%;opacity:.06;transform:translate(20px,-20px)}
+.st-card:nth-child(1)::after{background:var(--ac)}.st-card:nth-child(2)::after{background:var(--info)}.st-card:nth-child(3)::after{background:var(--warn)}.st-card:nth-child(4)::after{background:var(--danger)}
+.st-ic{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:14px}
+.st-val{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;letter-spacing:-1px;line-height:1;margin-bottom:4px}
+.st-lbl{font-size:12px;color:var(--fgm);font-weight:500}
+.st-chg{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;margin-top:8px;padding:2px 8px;border-radius:6px}
+.st-chg.up{background:rgba(16,185,129,.1);color:var(--ok)}.st-chg.dn{background:var(--dangers);color:var(--danger)}
+.card{background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r);padding:22px;margin-bottom:20px}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.card-t{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600}
+.charts-row{display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:24px}
+.chart-wrap{position:relative;height:200px}
+.chart-wrap canvas{width:100%!important;height:100%!important}
+.donut-leg{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.leg-i{display:flex;align-items:center;gap:8px;font-size:12px}
+.leg-d{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.leg-l{color:var(--fgm);flex:1}.leg-v{font-weight:600}
+.act-list{display:flex;flex-direction:column}
+.act-i{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--brd)}
+.act-i:last-child{border-bottom:none}
+.act-ic{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.act-ic.add{background:rgba(16,185,129,.1);color:var(--ok)}
+.act-ic.edit{background:rgba(59,130,246,.1);color:var(--info)}
+.act-ic.remove{background:var(--dangers);color:var(--danger)}
+.act-ic.enroll{background:rgba(245,158,11,.1);color:var(--warn)}
+.act-tx{font-size:13px;line-height:1.5}.act-tx strong{color:var(--fg);font-weight:600}
+.act-tm{font-size:11px;color:var(--fgd);margin-top:2px}
+.tbl-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.tbl-bar-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fil-sel{padding:8px 14px;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--rs);color:var(--fg);font-size:12px;font-family:inherit;cursor:pointer;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%237a8194' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;transition:border-color .2s}
+.fil-sel:focus{border-color:var(--ac)}.fil-sel option{background:var(--bg3)}
+.tbl-w{background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r);overflow:hidden}
+.tbl-s{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--bg2)}
+th{padding:11px 16px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--fgd);border-bottom:1px solid var(--brd)}
+td{padding:12px 16px;font-size:13px;border-bottom:1px solid var(--brd);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.01)}
+.stu-cell{display:flex;align-items:center;gap:10px}
+.stu-av{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.stu-nm{font-weight:600;font-size:13px}.stu-em{font-size:11px;color:var(--fgm);margin-top:1px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600}
+.badge.active,.badge.present{background:rgba(16,185,129,.1);color:var(--ok)}
+.badge.inactive,.badge.absent{background:var(--dangers);color:var(--danger)}
+.badge.pending,.badge.late{background:rgba(245,158,11,.1);color:var(--warn)}
+.badge-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.gpa-bar{width:55px;height:5px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:3px}
+.gpa-fill{height:100%;border-radius:3px;transition:width .6s}
+.acts-cell{display:flex;gap:5px}
+.tbl-ft{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--brd);font-size:12px;color:var(--fgm)}
+.pag{display:flex;gap:3px}
+.pg-btn{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--brd);background:none;color:var(--fgm);border-radius:6px;cursor:pointer;font-size:12px;font-family:inherit;transition:all .2s}
+.pg-btn:hover{background:var(--bg4);color:var(--fg)}.pg-btn.act{background:var(--ac);color:#0d0f12;border-color:var(--ac);font-weight:700}
+.profile-hdr{display:flex;align-items:center;gap:24px;padding:28px;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r);margin-bottom:24px}
+.profile-av{width:80px;height:80px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;flex-shrink:0}
+.profile-info h2{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin-bottom:4px}
+.profile-info p{font-size:13px;color:var(--fgm)}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.profile-field{background:var(--bg3);border:1px solid var(--brd);border-radius:var(--rs);padding:16px}
+.profile-field label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--fgd);display:block;margin-bottom:6px}
+.profile-field .val{font-size:14px;font-weight:500}
+.crs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.crs-card{background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r);overflow:hidden;transition:all .3s}
+.crs-card:hover{border-color:var(--brd2);transform:translateY(-2px);box-shadow:var(--sh)}
+.crs-banner{height:100px;position:relative;overflow:hidden}
+.crs-banner img{width:100%;height:100%;object-fit:cover}
+.crs-code{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);padding:3px 9px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.5px}
+.crs-body{padding:18px}
+.crs-name{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;margin-bottom:6px;line-height:1.3}
+.crs-inst{font-size:12px;color:var(--fgm);margin-bottom:12px;display:flex;align-items:center;gap:5px}
+.crs-meta{display:flex;gap:14px;font-size:11px;color:var(--fgd);flex-wrap:wrap}
+.crs-meta span{display:flex;align-items:center;gap:4px}
+.crs-prog{margin-top:14px;padding-top:14px;border-top:1px solid var(--brd)}
+.prog-hdr{display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px}
+.prog-l{color:var(--fgm)}.prog-v{font-weight:600;color:var(--ac)}
+.prog-bar{height:5px;background:var(--bg);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--ac),#00e6b8);transition:width .8s}
+.att-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.att-stat{background:var(--bg3);border:1px solid var(--brd);border-radius:var(--rs);padding:16px;text-align:center}
+.att-stat .num{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700}
+.att-stat .lbl{font-size:12px;color:var(--fgm);margin-top:4px}
+.att-stat.ok .num{color:var(--ok)}.att-stat.wrn .num{color:var(--warn)}.att-stat.dng .num{color:var(--danger)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
+.cal-cell{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;background:var(--bg2);border:1px solid var(--brd)}
+.cal-cell.present{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.3);color:var(--ok)}
+.cal-cell.absent{background:var(--dangers);border-color:rgba(239,68,68,.3);color:var(--danger)}
+.cal-cell.late{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.3);color:var(--warn)}
+.cal-cell.empty{background:transparent;border-color:transparent}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-ov.open{opacity:1;pointer-events:auto}
+.modal{background:var(--bg3);border:1px solid var(--brd);border-radius:16px;width:540px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:var(--sh2);transform:scale(.95) translateY(10px);transition:transform .25s}
+.modal-ov.open .modal{transform:scale(1) translateY(0)}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--brd)}
+.modal-t{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700}
+.modal-x{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:none;background:var(--bg2);color:var(--fgm);border-radius:8px;cursor:pointer;transition:all .2s;font-size:15px}
+.modal-x:hover{background:var(--dangers);color:var(--danger)}
+.modal-bd{padding:22px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.modal-ft{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid var(--brd)}
+.confirm-body{text-align:center;padding:16px 0}
+.confirm-ic{width:56px;height:56px;border-radius:50%;background:var(--dangers);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:22px;color:var(--danger)}
+.confirm-tx{font-size:13px;color:var(--fgm);line-height:1.6;margin-top:6px}
+.confirm-tx strong{color:var(--fg)}
+.toast-c{position:fixed;top:20px;right:20px;z-index:300;display:flex;flex-direction:column;gap:8px}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r);box-shadow:var(--sh2);font-size:13px;font-weight:500;min-width:280px;animation:toastIn .35s;border-left:3px solid}
+.toast.success{border-left-color:var(--ok)}.toast.success i{color:var(--ok)}
+.toast.error{border-left-color:var(--danger)}.toast.error i{color:var(--danger)}
+.toast.info{border-left-color:var(--info)}.toast.info i{color:var(--info)}
+.toast.out{animation:toastOut .3s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(40px)}}
+.empty{text-align:center;padding:50px 20px;color:var(--fgm)}
+.empty i{font-size:44px;color:var(--fgd);margin-bottom:14px}
+.empty h3{font-size:17px;font-weight:600;color:var(--fg);margin-bottom:6px}
+.empty p{font-size:13px;margin-bottom:18px}
+.particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.particle{position:absolute;width:2px;height:2px;background:var(--ac);border-radius:50%;opacity:0;animation:pF linear infinite}
+@keyframes pF{0%{opacity:0;transform:translateY(100vh) scale(0)}10%{opacity:.3}90%{opacity:.3}100%{opacity:0;transform:translateY(-20px) scale(1)}}
+.toggle{width:44px;height:24px;background:var(--bg);border-radius:12px;cursor:pointer;position:relative;transition:background .2s;border:none;flex-shrink:0}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;background:var(--fgm);border-radius:50%;transition:all .2s}
+.toggle.on{background:var(--ac)}.toggle.on::after{left:23px;background:#0d0f12}
+.sb-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99}
+.sb-ov.open{display:block}
+.att-btn-sel{background:var(--ok)!important;color:#0d0f12!important;border-color:var(--ok)!important}
+@media(max-width:1200px){.stats{grid-template-columns:repeat(2,1fr)}.charts-row{grid-template-columns:1fr}.crs-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-tog{display:flex}.pg-content{padding:16px}.topbar{padding:12px 16px}.search-box{min-width:0;flex:1}.stats{grid-template-columns:1fr 1fr;gap:10px}.st-card{padding:14px}.st-val{font-size:22px}.crs-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.profile-grid{grid-template-columns:1fr}.profile-hdr{flex-direction:column;text-align:center}.tbl-bar{flex-direction:column;align-items:stretch}.tbl-bar-l{flex-direction:column}.att-stats{grid-template-columns:1fr}}
+@media(max-width:480px){.stats{grid-template-columns:1fr}}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--brd2);border-radius:3px}
+*:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+<div class="toast-c" id="toastC"></div>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-bg"><div class="orb"></div><div class="orb"></div><div class="orb"></div></div>
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-bi"><i class="fa-solid fa-graduation-cap"></i></div>
+      <h2>Edu<span>Track</span></h2>
+    </div>
+
+    <!-- LOGIN FORM — using real <form> tag so Enter works naturally -->
+    <div id="loginBox">
+      <p class="auth-sub">Sign in to access the Student Management System</p>
+      <form id="loginForm" onsubmit="return handleLogin(event)">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="fg">
+            <label class="fl">Username</label>
+            <input class="fi" type="text" id="loginUser" placeholder="Enter username" autocomplete="username">
+            <span class="fe" id="loginUserErr">Username is required</span>
+          </div>
+          <div class="fg">
+            <label class="fl">Password</label>
+            <div class="pw-wrap">
+              <input class="fi" type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password">
+              <button type="button" class="pw-tog" onclick="togglePw('loginPass',this)"><i class="fa-solid fa-eye"></i></button>
+            </div>
+            <span class="fe" id="loginPassErr">Password is required</span>
+          </div>
+          <button type="submit" class="btn btn-p" style="margin-top:4px"><i class="fa-solid fa-right-to-bracket"></i> Sign In</button>
+        </div>
+      </form>
+      <p class="auth-ft">Don't have an account? <a onclick="showRegister()">Create one</a></p>
+      <div class="creds">Default credentials:<br><strong>Admin:</strong> admin / admin123<br><strong>Student:</strong> alice / alice123</div>
+    </div>
+
+    <!-- REGISTER FORM — using real <form> tag so Enter works naturally -->
+    <div id="registerBox" style="display:none">
+      <p class="auth-sub">Create a new account to get started</p>
+      <form id="registerForm" onsubmit="return handleRegister(event)">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab active" onclick="setRegRole('Student',this)">Student</button>
+            <button type="button" class="auth-tab" onclick="setRegRole('Administrator',this)">Administrator</button>
+          </div>
+          <div class="fg">
+            <label class="fl">Full Name</label>
+            <input class="fi" type="text" id="regName" placeholder="John Doe">
+            <span class="fe" id="regNameErr">Name is required</span>
+          </div>
+          <div class="fg">
+            <label class="fl">Username</label>
+            <input class="fi" type="text" id="regUser" placeholder="Choose a username">
+            <span class="fe" id="regUserErr">Username is required</span>
+          </div>
+          <div class="fg">
+            <label class="fl">Email</label>
+            <input class="fi" type="email" id="regEmail" placeholder="john@university.edu">
+            <span class="fe" id="regEmailErr">Valid email required</span>
+          </div>
+          <div class="fg">
+            <label class="fl">Password</label>
+            <div class="pw-wrap">
+              <input class="fi" type="password" id="regPass" placeholder="Min 6 characters">
+              <button type="button" class="pw-tog" onclick="togglePw('regPass',this)"><i class="fa-solid fa-eye"></i></button>
+            </div>
+            <span class="fe" id="regPassErr">Min 6 characters required</span>
+          </div>
+          <div class="fg" id="regDeptGroup">
+            <label class="fl">Department</label>
+            <select class="fs" id="regDept">
+              <option value="">Select department</option>
+              <option>Computer Science</option><option>Mathematics</option><option>Physics</option><option>Engineering</option><option>Business</option><option>Arts</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-p" style="margin-top:4px"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+        </div>
+      </form>
+      <p class="auth-ft">Already have an account? <a onclick="showLogin()">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div class="app" id="appShell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand"><div class="sb-icon"><i class="fa-solid fa-graduation-cap"></i></div><div><div class="sb-text">Edu<span>Track</span></div><div class="sb-role" id="sbRole">Admin</div></div></div>
+    <nav class="sb-nav" id="sbNav"></nav>
+    <div class="sb-footer">
+      <div class="sb-user"><div class="sb-avatar" id="sbAvatar">AD</div><div><div class="sb-uname" id="sbUname">Admin</div><div class="sb-urole" id="sbUrole">Administrator</div></div></div>
+      <button class="sb-logout" onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+    </div>
+  </aside>
+  <div class="sb-ov" id="sbOv"></div>
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-l"><button class="menu-tog" id="menuTog"><i class="fa-solid fa-bars"></i></button><h1 class="pg-title" id="pgTitle">Dashboard</h1></div>
+      <div class="topbar-r"><div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="globalSearch" placeholder="Search..." aria-label="Search"></div><button class="tb-btn" aria-label="Notifications"><i class="fa-solid fa-bell"></i><span class="notif-dot"></span></button></div>
+    </header>
+    <div class="pg-content" id="pgContent"></div>
+  </main>
+</div>
+
+<div class="modal-ov" id="modal1" role="dialog" aria-modal="true"><div class="modal" id="modal1Content"></div></div>
+<div class="modal-ov" id="confirmModal" role="dialog" aria-modal="true">
+  <div class="modal" style="width:400px">
+    <div class="modal-hdr"><h2 class="modal-t">Confirm Action</h2><button class="modal-x" onclick="closeModal('confirmModal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-bd"><div class="confirm-body"><div class="confirm-ic"><i class="fa-solid fa-trash-can"></i></div><h3 style="font-size:17px;font-weight:700" id="confirmTitle">Delete</h3><p class="confirm-tx" id="confirmText"></p></div></div>
+    <div class="modal-ft"><button class="btn btn-s" onclick="closeModal('confirmModal')">Cancel</button><button class="btn btn-d" id="confirmBtn"><i class="fa-solid fa-trash-can"></i> Delete</button></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+var AVATARS=['linear-gradient(135deg,#00d4aa,#00a88a)','linear-gradient(135deg,#f59e0b,#d97706)','linear-gradient(135deg,#ef4444,#dc2626)','linear-gradient(135deg,#3b82f6,#2563eb)','linear-gradient(135deg,#8b5cf6,#7c3aed)','linear-gradient(135deg,#ec4899,#db2777)','linear-gradient(135deg,#14b8a6,#0d9488)','linear-gradient(135deg,#f97316,#ea580c)'];
+function avCol(n){var h=0;for(var i=0;i<n.length;i++)h=n.charCodeAt(i)+((h<<5)-h);return AVATARS[Math.abs(h)%AVATARS.length]}
+function ini(f,l){return(f[0]+l[0]).toUpperCase()}
+function LD(k,d){try{var v=localStorage.getItem('et_'+k);return v?JSON.parse(v):d}catch(e){return d}}
+function SD(k,v){localStorage.setItem('et_'+k,JSON.stringify(v))}
+
+function seed(){
+  if(LD('seeded',false))return;
+  SD('accounts',[
+    {id:'a1',username:'admin',password:'admin123',name:'Admin User',email:'admin@university.edu',role:'Administrator',department:'',phone:''},
+    {id:'a2',username:'alice',password:'alice123',name:'Alice Chen',email:'alice.chen@university.edu',role:'Student',department:'Computer Science',phone:'+1 555 0101'},
+    {id:'a3',username:'marcus',password:'marcus123',name:'Marcus Johnson',email:'m.johnson@university.edu',role:'Student',department:'Mathematics',phone:'+1 555 0102'}
+  ]);
+  SD('students',[
+    {id:'STU-001',fname:'Alice',lname:'Chen',email:'alice.chen@university.edu',phone:'+1 555 0101',course:'Data Structures',department:'Computer Science',gpa:3.85,status:'Active',address:'42 Maple Street',username:'alice'},
+    {id:'STU-002',fname:'Marcus',lname:'Johnson',email:'m.johnson@university.edu',phone:'+1 555 0102',course:'Calculus III',department:'Mathematics',gpa:3.42,status:'Active',address:'18 Oak Avenue',username:'marcus'},
+    {id:'STU-003',fname:'Priya',lname:'Patel',email:'priya.p@university.edu',phone:'+1 555 0103',course:'Quantum Mechanics',department:'Physics',gpa:3.91,status:'Active',address:'7 Elm Road',username:''},
+    {id:'STU-004',fname:'James',lname:"O'Brien",email:'jobrien@university.edu',phone:'+1 555 0104',course:'Thermodynamics',department:'Engineering',gpa:2.78,status:'Inactive',address:'55 Pine Lane',username:''},
+    {id:'STU-005',fname:'Sofia',lname:'Rodriguez',email:'sofia.r@university.edu',phone:'+1 555 0105',course:'Financial Accounting',department:'Business',gpa:3.56,status:'Active',address:'31 Cedar Blvd',username:''},
+    {id:'STU-006',fname:'Yuki',lname:'Tanaka',email:'y.tanaka@university.edu',phone:'+1 555 0106',course:'Machine Learning',department:'Computer Science',gpa:3.95,status:'Active',address:'9 Birch Way',username:''},
+    {id:'STU-007',fname:'David',lname:'Kim',email:'d.kim@university.edu',phone:'+1 555 0107',course:'Organic Chemistry',department:'Physics',gpa:2.45,status:'Pending',address:'22 Willow Drive',username:''},
+    {id:'STU-008',fname:'Emma',lname:'Williams',email:'emma.w@university.edu',phone:'+1 555 0108',course:'Art History',department:'Arts',gpa:3.67,status:'Active',address:'64 Spruce Court',username:''},
+    {id:'STU-009',fname:'Omar',lname:'Hassan',email:'o.hassan@university.edu',phone:'+1 555 0109',course:'Linear Algebra',department:'Mathematics',gpa:3.12,status:'Active',address:'13 Aspen Trail',username:''},
+    {id:'STU-010',fname:'Lena',lname:'Muller',email:'l.muller@university.edu',phone:'+1 555 0110',course:'Database Systems',department:'Computer Science',gpa:3.74,status:'Active',address:'88 Redwood Pl',username:''},
+    {id:'STU-011',fname:'Carlos',lname:'Garcia',email:'c.garcia@university.edu',phone:'+1 555 0111',course:'Microeconomics',department:'Business',gpa:2.90,status:'Inactive',address:'47 Sequoia Ave',username:''},
+    {id:'STU-012',fname:'Aisha',lname:'Okonkwo',email:'a.okonkwo@university.edu',phone:'+1 555 0112',course:'Digital Art',department:'Arts',gpa:3.33,status:'Active',address:'5 Magnolia Rd',username:''}
+  ]);
+  SD('courses',[
+    {name:'Data Structures',code:'CS201',instructor:'Dr. Sarah Lin',department:'Computer Science',credits:4,capacity:45,enrolled:12,progress:68},
+    {name:'Calculus III',code:'MA301',instructor:'Prof. Robert Hayes',department:'Mathematics',credits:3,capacity:50,enrolled:8,progress:55},
+    {name:'Quantum Mechanics',code:'PH401',instructor:'Dr. Elena Volkov',department:'Physics',credits:4,capacity:30,enrolled:5,progress:42},
+    {name:'Machine Learning',code:'CS402',instructor:'Dr. James Park',department:'Computer Science',credits:4,capacity:40,enrolled:10,progress:75},
+    {name:'Financial Accounting',code:'BU101',instructor:'Prof. Maria Santos',department:'Business',credits:3,capacity:60,enrolled:7,progress:88},
+    {name:'Art History',code:'AR201',instructor:'Dr. Claire Dubois',department:'Arts',credits:3,capacity:35,enrolled:6,progress:60},
+    {name:'Linear Algebra',code:'MA202',instructor:'Prof. Alan Turing Jr.',department:'Mathematics',credits:3,capacity:45,enrolled:9,progress:48},
+    {name:'Database Systems',code:'CS301',instructor:'Dr. Kevin Zhou',department:'Computer Science',credits:3,capacity:40,enrolled:11,progress:82},
+    {name:'Thermodynamics',code:'EN301',instructor:'Prof. Diana Ross',department:'Engineering',credits:4,capacity:35,enrolled:4,progress:35}
+  ]);
+  var attS=[];var stArr=['Present','Present','Present','Absent','Present','Present','Late','Present','Present','Present','Present','Absent','Present','Present','Present'];
+  for(var d=1;d<=15;d++)attS.push({date:'2025-01-'+String(d).padStart(2,'0'),status:stArr[d-1]||'Present',course:'Data Structures',studentId:'STU-001'});
+  SD('attendance',attS);
+  SD('grades',[{course:'Data Structures',assignment:'Midterm Exam',marks:88,total:100,grade:'A'},{course:'Data Structures',assignment:'Lab Assignment 1',marks:95,total:100,grade:'A+'},{course:'Data Structures',assignment:'Quiz 1',marks:76,total:100,grade:'B+'},{course:'Data Structures',assignment:'Final Project',marks:92,total:100,grade:'A'}]);
+  SD('assignments',[{id:'AS1',title:'Linked List Implementation',course:'Data Structures',dueDate:'2025-02-15',status:'Pending',description:'Implement a doubly linked list.'},{id:'AS2',title:'Binary Tree Traversal',course:'Data Structures',dueDate:'2025-02-28',status:'Pending',description:'Write traversal programs.'},{id:'AS3',title:'Sorting Algorithm Analysis',course:'Data Structures',dueDate:'2025-01-20',status:'Submitted',description:'Compare sorting algorithms.'},{id:'AS4',title:'Hash Table Implementation',course:'Data Structures',dueDate:'2025-01-10',status:'Graded',description:'Implement hash table.',marks:92,total:100}]);
+  SD('training',[{id:'TR1',title:'Python Programming Workshop',date:'2025-01-05',duration:'3 hours',participants:25,status:'Completed',description:'Hands-on Python workshop.'},{id:'TR2',title:'Data Science Bootcamp',date:'2025-01-15',duration:'2 days',participants:18,status:'Completed',description:'Intensive bootcamp on data analysis.'},{id:'TR3',title:'Web Development Seminar',date:'2025-02-10',duration:'4 hours',participants:0,status:'Upcoming',description:'Modern web technologies seminar.'}]);
+  SD('certifications',[{id:'CR1',title:'Python Certification',issuer:'University IT Department',date:'2024-12-15',expiry:'2026-12-15',status:'Active'},{id:'CR2',title:'Data Analytics Fundamentals',issuer:'National Skill Development',date:'2024-11-20',expiry:'2025-11-20',status:'Active'},{id:'CR3',title:'Cloud Computing Basics',issuer:'Tech Academy',date:'2024-10-10',expiry:'2025-10-10',status:'Expired'}]);
+  SD('activityLog',[{type:'add',text:'<strong>Alice Chen</strong> was enrolled in Data Structures',time:'2 min ago'},{type:'edit',text:'GPA updated for <strong>Marcus Johnson</strong> — 3.42',time:'15 min ago'},{type:'enroll',text:'<strong>Priya Patel</strong> joined Quantum Mechanics',time:'1 hour ago'},{type:'add',text:'<strong>Yuki Tanaka</strong> registered for Machine Learning',time:'5 hours ago'},{type:'edit',text:'Status changed to <strong>Inactive</strong> for James O\'Brien',time:'Yesterday'},{type:'enroll',text:'Training "Python Workshop" completed by 25 participants',time:'2 days ago'}]);
+  SD('seeded',true);
+}
+seed();
+
+// ============================================================
+// STATE
+// ============================================================
+var CU=null;
+var curSec='dashboard';
+var regRole='Student';
+var editId=null;
+var delCb=null;
+var sPage=1;
+var PP=8;
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function toast(m,t){t=t||'success';var c=document.getElementById('toastC');var e=document.createElement('div');e.className='toast '+t;var ic={success:'fa-check-circle',error:'fa-circle-xmark',info:'fa-circle-info'};e.innerHTML='<i class="fa-solid '+(ic[t]||ic.info)+'"></i> '+m;c.appendChild(e);setTimeout(function(){e.classList.add('out');setTimeout(function(){e.remove()},300)},3000)}
+function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden'}
+function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow=''}
+function togglePw(id,btn){var i=document.getElementById(id);if(i.type==='password'){i.type='text';btn.innerHTML='<i class="fa-solid fa-eye-slash"></i>'}else{i.type='password';btn.innerHTML='<i class="fa-solid fa-eye"></i>'}}
+function genId(pfx,arr){var mx=arr.reduce(function(m,s){var n=parseInt((s.id||'').replace(pfx+'-',''));return n>m?n:m},0);return pfx+'-'+String(mx+1).padStart(3,'0')}
+function addAct(type,text){var l=LD('activityLog',[]);l.unshift({type:type,text:text,time:'Just now'});SD('activityLog',l.slice(0,20))}
+
+// ============================================================
+// AUTH — Using <form onsubmit> so Enter key works automatically
+// ============================================================
+function showLogin(){document.getElementById('loginBox').style.display='block';document.getElementById('registerBox').style.display='none'}
+function showRegister(){document.getElementById('loginBox').style.display='none';document.getElementById('registerBox').style.display='block'}
+function setRegRole(r,btn){regRole=r;btn.parentElement.querySelectorAll('.auth-tab').forEach(function(b){b.classList.remove('active')});btn.classList.add('active');document.getElementById('regDeptGroup').style.display=r==='Student'?'flex':'none'}
+
+function handleLogin(e){
+  e.preventDefault(); // Stop page reload
+  var u=document.getElementById('loginUser').value.trim();
+  var p=document.getElementById('loginPass').value;
+  // Clear errors
+  document.querySelectorAll('#loginBox .fe').forEach(function(x){x.classList.remove('show')});
+  document.querySelectorAll('#loginBox .fi').forEach(function(x){x.classList.remove('err')});
+  var ok=true;
+  if(!u){document.getElementById('loginUser').classList.add('err');document.getElementById('loginUserErr').classList.add('show');ok=false}
+  if(!p){document.getElementById('loginPass').classList.add('err');document.getElementById('loginPassErr').classList.add('show');ok=false}
+  if(!ok)return false;
+  var acc=LD('accounts',[]).find(function(a){return a.username===u&&a.password===p});
+  if(!acc){toast('Invalid username or password','error');return false}
+  CU=acc;
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appShell').classList.add('show');
+  initApp();
+  toast('Welcome back, '+acc.name.split(' ')[0]+'!');
+  return false;
+}
+
+function handleRegister(e){
+  e.preventDefault(); // Stop page reload
+  var n=document.getElementById('regName').value.trim();
+  var u=document.getElementById('regUser').value.trim();
+  var em=document.getElementById('regEmail').value.trim();
+  var p=document.getElementById('regPass').value;
+  var dp=document.getElementById('regDept').value;
+  document.querySelectorAll('#registerBox .fe').forEach(function(x){x.classList.remove('show')});
+  document.querySelectorAll('#registerBox .fi').forEach(function(x){x.classList.remove('err')});
+  var ok=true;
+  if(!n){document.getElementById('regName').classList.add('err');document.getElementById('regNameErr').classList.add('show');ok=false}
+  if(!u){document.getElementById('regUser').classList.add('err');document.getElementById('regUserErr').classList.add('show');ok=false}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){document.getElementById('regEmail').classList.add('err');document.getElementById('regEmailErr').classList.add('show');ok=false}
+  if(p.length<6){document.getElementById('regPass').classList.add('err');document.getElementById('regPassErr').classList.add('show');ok=false}
+  if(!ok)return false;
+  var accs=LD('accounts',[]);
+  if(accs.find(function(a){return a.username===u})){toast('Username already taken','error');return false}
+  if(accs.find(function(a){return a.email===em})){toast('Email already registered','error');return false}
+  accs.push({id:'a'+Date.now(),username:u,password:p,name:n,email:em,role:regRole,department:dp||'',phone:''});
+  SD('accounts',accs);
+  if(regRole==='Student'){var sts=LD('students',[]);var pts=n.split(' ');sts.push({id:genId('STU',sts),fname:pts[0]||'',lname:pts.slice(1).join(' ')||'',email:em,phone:'',course:'',department:dp,gpa:0,status:'Pending',address:'',username:u});SD('students',sts)}
+  toast('Account created! Please sign in.','info');
+  showLogin();
+  document.getElementById('loginUser').value=u;
+  document.getElementById('loginPass').value='';
+  return false;
+}
+
+function doLogout(){CU=null;document.getElementById('appShell').classList.remove('show');document.getElementById('authScreen').classList.remove('hidden');document.getElementById('loginUser').value='';document.getElementById('loginPass').value=''}
+
+// ============================================================
+// APP INIT
+// ============================================================
+function initApp(){
+  var isA=CU.role==='Administrator';
+  document.getElementById('sbRole').textContent=CU.role;
+  document.getElementById('sbRole').className='sb-role '+(isA?'admin':'student');
+  document.getElementById('sbAvatar').style.background=avCol(CU.name);
+  document.getElementById('sbAvatar').textContent=ini(CU.name.split(' ')[0],CU.name.split(' ').pop()||'');
+  document.getElementById('sbUname').textContent=CU.name;
+  document.getElementById('sbUrole').textContent=CU.role;
+  var nav=document.getElementById('sbNav');
+  if(isA){
+    nav.innerHTML='<div class="sb-label">Main</div><button class="sb-item active" data-s="dashboard"><i class="fa-solid fa-grid-2"></i> Dashboard</button><button class="sb-item" data-s="students"><i class="fa-solid fa-users"></i> Students <span class="sb-badge" id="navSC">0</span></button><button class="sb-item" data-s="courses"><i class="fa-solid fa-book-open"></i> Courses</button><div class="sb-label">Management</div><button class="sb-item" data-s="attendance"><i class="fa-solid fa-clipboard-check"></i> Attendance</button><button class="sb-item" data-s="grades"><i class="fa-solid fa-chart-column"></i> Grades</button><button class="sb-item" data-s="assignments"><i class="fa-solid fa-file-lines"></i> Assignments</button><button class="sb-item" data-s="training"><i class="fa-solid fa-chalkboard-user"></i> Training</button><button class="sb-item" data-s="certifications"><i class="fa-solid fa-certificate"></i> Certifications</button><div class="sb-label">System</div><button class="sb-item" data-s="settings"><i class="fa-solid fa-gear"></i> Settings</button>';
+  } else {
+    nav.innerHTML='<div class="sb-label">Main</div><button class="sb-item active" data-s="dashboard"><i class="fa-solid fa-grid-2"></i> Dashboard</button><button class="sb-item" data-s="profile"><i class="fa-solid fa-user"></i> My Profile</button><button class="sb-item" data-s="my-courses"><i class="fa-solid fa-book-open"></i> My Courses</button><div class="sb-label">Academic</div><button class="sb-item" data-s="my-attendance"><i class="fa-solid fa-clipboard-check"></i> Attendance</button><button class="sb-item" data-s="my-grades"><i class="fa-solid fa-chart-column"></i> Grades</button><button class="sb-item" data-s="my-assignments"><i class="fa-solid fa-file-lines"></i> Assignments</button><div class="sb-label">Development</div><button class="sb-item" data-s="my-training"><i class="fa-solid fa-chalkboard-user"></i> Training</button><button class="sb-item" data-s="my-certs"><i class="fa-solid fa-certificate"></i> Certifications</button>';
+  }
+  nav.querySelectorAll('.sb-item').forEach(function(i){i.addEventListener('click',function(){navTo(i.dataset.s)})});
+  navTo('dashboard');
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+var CRS_IMG=['https://picsum.photos/seed/ds22/400/200.jpg','https://picsum.photos/seed/calc33/400/200.jpg','https://picsum.photos/seed/qm44/400/200.jpg','https://picsum.photos/seed/ml55/400/200.jpg','https://picsum.photos/seed/fa66/400/200.jpg','https://picsum.photos/seed/ah77/400/200.jpg','https://picsum.photos/seed/la88/400/200.jpg','https://picsum.photos/seed/db99/400/200.jpg','https://picsum.photos/seed/th100/400/200.jpg'];
+
+function navTo(s){
+  curSec=s;
+  document.querySelectorAll('.sb-item').forEach(function(i){i.classList.toggle('active',i.dataset.s===s)});
+  var T={dashboard:'Dashboard',students:'Students',courses:'Courses',attendance:'Attendance',grades:'Grades',assignments:'Assignments',training:'Training',certifications:'Certifications',settings:'Settings',profile:'My Profile','my-courses':'My Courses','my-attendance':'My Attendance','my-grades':'My Grades','my-assignments':'My Assignments','my-training':'Training','my-certs':'Certifications'};
+  document.getElementById('pgTitle').textContent=T[s]||'Dashboard';
+  closeSB();
+  var c=document.getElementById('pgContent');
+  var isA=CU.role==='Administrator';
+  if(s==='dashboard')c.innerHTML=isA?admDash():stuDash();
+  else if(s==='students')c.innerHTML=admStu();
+  else if(s==='courses')c.innerHTML=admCrs();
+  else if(s==='attendance')c.innerHTML=admAtt();
+  else if(s==='grades')c.innerHTML=admGrd();
+  else if(s==='assignments')c.innerHTML=admAsn();
+  else if(s==='training')c.innerHTML=admTrn();
+  else if(s==='certifications')c.innerHTML=admCrt();
+  else if(s==='settings')c.innerHTML=admSet();
+  else if(s==='profile')c.innerHTML=stuProf();
+  else if(s==='my-courses')c.innerHTML=stuCrs();
+  else if(s==='my-attendance')c.innerHTML=stuAtt();
+  else if(s==='my-grades')c.innerHTML=stuGrd();
+  else if(s==='my-assignments')c.innerHTML=stuAsn();
+  else if(s==='my-training')c.innerHTML=stuTrn();
+  else if(s==='my-certs')c.innerHTML=stuCrt();
+  else c.innerHTML='<div class="empty"><i class="fa-solid fa-circle-question"></i><h3>Not found</h3></div>';
+
+  if(s==='dashboard'&&isA)setTimeout(initCharts,100);
+  if(s==='dashboard'&&!isA)setTimeout(initStuCharts,100);
+  if(s==='students')renderStuTbl();
+  if(s==='settings')initSet();
+}
+
+// Sidebar mobile
+function openSB(){document.getElementById('sidebar').classList.add('open');document.getElementById('sbOv').classList.add('open')}
+function closeSB(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sbOv').classList.remove('open')}
+document.getElementById('menuTog').addEventListener('click',openSB);
+document.getElementById('sbOv').addEventListener('click',closeSB);
+
+// Particles
+(function(){var c=document.getElementById('particles');for(var i=0;i<25;i++){var p=document.createElement('div');p.className='particle';p.style.left=Math.random()*100+'%';p.style.animationDuration=(8+Math.random()*12)+'s';p.style.animationDelay=Math.random()*10+'s';p.style.width=p.style.height=(1+Math.random()*2)+'px';c.appendChild(p)}})();
+
+// Helpers
+function badgeHtml(cls,txt){return '<span class="badge '+cls+'"><span class="badge-dot"></span> '+txt+'</span>'}
+function stuCellHtml(s){return '<div class="stu-cell"><div class="stu-av" style="background:'+avCol(s.fname+s.lname)+'">'+ini(s.fname,s.lname)+'</div><div><div class="stu-nm">'+s.fname+' '+s.lname+'</div><div class="stu-em">'+s.email+'</div></div></div>'}
+function gpaHtml(g){var p=Math.max(0,Math.min(100,(g/4)*100));var c=g>=3.5?'var(--ac)':g>=2.5?'var(--warn)':'var(--danger)';return '<div style="font-weight:600;font-size:13px">'+g.toFixed(2)+'</div><div class="gpa-bar"><div class="gpa-fill" style="width:'+p+'%;background:'+c+'"></div></div>'}
+function actsHtml(ef,df){return '<div class="acts-cell"><button class="btn-i" title="Edit" onclick="'+ef+'"><i class="fa-solid fa-pen-to-square"></i></button>'+(df?'<button class="btn-i dng" title="Delete" onclick="'+df+'"><i class="fa-solid fa-trash-can"></i></button>':'')+'</div>'}
+function crsCardHtml(c,i){return '<div class="crs-card"><div class="crs-banner"><img src="'+CRS_IMG[i%CRS_IMG.length]+'" alt="'+c.name+'" loading="lazy"><div class="crs-code">'+c.code+'</div></div><div class="crs-body"><div class="crs-name">'+c.name+'</div><div class="crs-inst"><i class="fa-solid fa-chalkboard-user"></i> '+c.instructor+'</div><div class="crs-meta"><span><i class="fa-solid fa-users"></i> '+c.enrolled+'/'+c.capacity+'</span><span><i class="fa-solid fa-star"></i> '+c.credits+' Credits</span><span><i class="fa-solid fa-building-columns"></i> '+c.department+'</span></div><div class="crs-prog"><div class="prog-hdr"><span class="prog-l">Progress</span><span class="prog-v">'+c.progress+'%</span></div><div class="prog-bar"><div class="prog-fill" style="width:'+c.progress+'%"></div></div></div></div></div>'}
+
+// ============================================================
+// ADMIN DASHBOARD
+// ============================================================
+function admDash(){
+  var sts=LD('students',[]),crs=LD('courses',[]),log=LD('activityLog',[]);
+  var ag=sts.length?(sts.reduce(function(s,x){return s+x.gpa},0)/sts.length).toFixed(2):'0.00';
+  var ar=sts.filter(function(s){return s.gpa<2.5}).length;
+  return '<div class="pg-sec active"><div class="stats"><div class="st-card"><div class="st-ic" style="background:var(--acg);color:var(--ac)"><i class="fa-solid fa-users"></i></div><div class="st-val">'+sts.length+'</div><div class="st-lbl">Total Students</div><div class="st-chg up"><i class="fa-solid fa-arrow-up"></i> 12%</div></div><div class="st-card"><div class="st-ic" style="background:rgba(59,130,246,.12);color:var(--info)"><i class="fa-solid fa-book-open"></i></div><div class="st-val">'+crs.length+'</div><div class="st-lbl">Active Courses</div><div class="st-chg up"><i class="fa-solid fa-arrow-up"></i> 3 new</div></div><div class="st-card"><div class="st-ic" style="background:rgba(245,158,11,.12);color:var(--warn)"><i class="fa-solid fa-chart-line"></i></div><div class="st-val">'+ag+'</div><div class="st-lbl">Average GPA</div><div class="st-chg up"><i class="fa-solid fa-arrow-up"></i> 0.2</div></div><div class="st-card"><div class="st-ic" style="background:var(--dangers);color:var(--danger)"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="st-val">'+ar+'</div><div class="st-lbl">At-Risk</div><div class="st-chg dn"><i class="fa-solid fa-arrow-down"></i> 5</div></div></div><div class="charts-row"><div class="card"><div class="card-h"><h3 class="card-t">Enrollment Trends</h3></div><div class="chart-wrap"><canvas id="lineChart"></canvas></div></div><div class="card"><div class="card-h"><h3 class="card-t">Department Split</h3></div><div class="chart-wrap"><canvas id="donutChart"></canvas></div><div class="donut-leg" id="donutLeg"></div></div></div><div class="card"><div class="card-h"><h3 class="card-t">Recent Activity</h3></div><div class="act-list">'+log.slice(0,6).map(function(a){return '<div class="act-i"><div class="act-ic '+a.type+'"><i class="fa-solid '+(a.type==='add'?'fa-plus':a.type==='edit'?'fa-pen':a.type==='remove'?'fa-minus':'fa-arrow-right')+'"></i></div><div><div class="act-tx">'+a.text+'</div><div class="act-tm">'+a.time+'</div></div></div>'}).join('')+'</div></div></div>';
+}
+
+var lci,dci;
+function initCharts(){
+  var sts=LD('students',[]),crs=LD('courses',[]);
+  var c1=document.getElementById('lineChart');if(!c1)return;
+  if(lci)lci.destroy();
+  lci=new Chart(c1.getContext('2d'),{type:'line',data:{labels:['Jul','Aug','Sep','Oct','Nov','Dec'],datasets:[{label:'Students',data:[28,35,42,48,55,sts.length],borderColor:'#00d4aa',backgroundColor:'rgba(0,212,170,.08)',fill:true,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:'#00d4aa',pointBorderColor:'#0d0f12',pointBorderWidth:2},{label:'Courses',data:[15,20,25,30,35,crs.length],borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.06)',fill:true,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:'#f59e0b',pointBorderColor:'#0d0f12',pointBorderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',align:'end',labels:{color:'#7a8194',boxWidth:12,boxHeight:3,padding:14,font:{size:11}}},tooltip:{backgroundColor:'#1a1f2b',titleColor:'#e8eaf0',bodyColor:'#7a8194',borderColor:'#232a3a',borderWidth:1,cornerRadius:8,padding:10}},scales:{x:{grid:{color:'rgba(35,42,58,.5)'},ticks:{color:'#4a5068',font:{size:10}}},y:{grid:{color:'rgba(35,42,58,.5)'},ticks:{color:'#4a5068',font:{size:10}},beginAtZero:true}},interaction:{intersect:false,mode:'index'}}});
+  var c2=document.getElementById('donutChart');if(!c2)return;
+  if(dci)dci.destroy();
+  var dc={};sts.forEach(function(s){dc[s.department]=(dc[s.department]||0)+1});
+  var lb=Object.keys(dc),dt=Object.values(dc),cl=['#00d4aa','#f59e0b','#3b82f6','#ef4444','#8b5cf6','#ec4899'];
+  dci=new Chart(c2.getContext('2d'),{type:'doughnut',data:{labels:lb,datasets:[{data:dt,backgroundColor:cl.slice(0,lb.length),borderColor:'#1a1f2b',borderWidth:3}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a1f2b',titleColor:'#e8eaf0',bodyColor:'#7a8194',borderColor:'#232a3a',borderWidth:1,cornerRadius:8,padding:10}}}});
+  document.getElementById('donutLeg').innerHTML=lb.map(function(l,i){return '<div class="leg-i"><div class="leg-d" style="background:'+cl[i]+'"></div><span class="leg-l">'+l+'</span><span class="leg-v">'+dt[i]+'</span></div>'}).join('');
+}
+
+// ============================================================
+// ADMIN STUDENTS
+// ============================================================
+function admStu(){
+  var sts=LD('students',[]),crs=LD('courses',[]);
+  var cn=[].concat(new Set(crs.map(function(c){return c.name}))).sort();
+  var dn=[].concat(new Set(sts.map(function(s){return s.department}))).sort();
+  return '<div class="pg-sec active"><div class="tbl-bar"><div class="tbl-bar-l"><select class="fil-sel" id="fStatus"><option value="all">All Status</option><option>Active</option><option>Inactive</option><option>Pending</option></select><select class="fil-sel" id="fCourse"><option value="all">All Courses</option>'+cn.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select><select class="fil-sel" id="fDept"><option value="all">All Departments</option>'+dn.map(function(d){return '<option>'+d+'</option>'}).join('')+'</select></div><div style="display:flex;gap:8px"><button class="btn btn-s" onclick="expCSV()"><i class="fa-solid fa-download"></i> Export</button><button class="btn btn-p" onclick="openStuMod()"><i class="fa-solid fa-plus"></i> Add Student</button></div></div><div class="tbl-w"><div class="tbl-s"><table><thead><tr><th>Student</th><th>ID</th><th>Course</th><th>Department</th><th>GPA</th><th>Status</th><th>Actions</th></tr></thead><tbody id="stuTb"></tbody></table></div><div class="tbl-ft"><span id="tblInfo">0</span><div class="pag" id="tblPag"></div></div></div></div>';
+}
+function getFilStu(){var f=LD('students',[]).slice();var s=document.getElementById('fStatus'),c=document.getElementById('fCourse'),d=document.getElementById('fDept'),q=document.getElementById('globalSearch').value.toLowerCase().trim();if(s&&s.value!=='all')f=f.filter(function(x){return x.status===s.value});if(c&&c.value!=='all')f=f.filter(function(x){return x.course===c.value});if(d&&d.value!=='all')f=f.filter(function(x){return x.department===d.value});if(q)f=f.filter(function(x){return(x.fname+' '+x.lname+' '+x.email+' '+x.id+' '+x.course).toLowerCase().indexOf(q)!==-1});return f}
+function renderStuTbl(){var fl=getFilStu(),tp=Math.max(1,Math.ceil(fl.length/PP));if(sPage>tp)sPage=tp;var st=(sPage-1)*PP,pg=fl.slice(st,st+PP),tb=document.getElementById('stuTb');if(!tb)return;if(!pg.length){tb.innerHTML='<tr><td colspan="7"><div class="empty"><i class="fa-solid fa-user-slash"></i><h3>No Students Found</h3></div></td></tr>'}else{tb.innerHTML=pg.map(function(s){return '<tr><td>'+stuCellHtml(s)+'</td><td style="color:var(--fgm);font-weight:500;font-size:12px">'+s.id+'</td><td>'+s.course+'</td><td style="color:var(--fgm)">'+s.department+'</td><td>'+gpaHtml(s.gpa)+'</td><td>'+badgeHtml(s.status.toLowerCase(),s.status)+'</td><td>'+actsHtml("openStuMod('"+s.id+"')","confirmDel('"+s.id+"')")+'</td></tr>'}).join('')}document.getElementById('tblInfo').textContent='Showing '+(st+1)+'-'+Math.min(st+PP,fl.length)+' of '+fl.length;var pgEl=document.getElementById('tblPag');var h='';if(tp>1){h+='<button class="pg-btn" onclick="sPage='+(sPage-1)+';renderStuTbl()" '+(sPage===1?'disabled style="opacity:.3"':'')+'><i class="fa-solid fa-chevron-left"></i></button>';for(var i=0;i<tp;i++)h+='<button class="pg-btn '+(i+1===sPage?'act':'')+'" onclick="sPage='+(i+1)+';renderStuTbl()">'+(i+1)+'</button>';h+='<button class="pg-btn" onclick="sPage='+(sPage+1)+';renderStuTbl()" '+(sPage===tp?'disabled style="opacity:.3"':'')+'><i class="fa-solid fa-chevron-right"></i></button>'}pgEl.innerHTML=h}
+document.addEventListener('change',function(e){if(['fStatus','fCourse','fDept'].indexOf(e.target.id)!==-1){sPage=1;renderStuTbl()}});
+document.getElementById('globalSearch').addEventListener('input',function(){if(curSec==='students'){sPage=1;renderStuTbl()}});
+
+function openStuMod(id){editId=id||null;var sts=LD('students',[]),crs=LD('courses',[]),s=id?sts.find(function(x){return x.id===id}):null;var co=crs.map(function(c){return '<option '+(s&&s.course===c.name?'selected':'')+'>'+c.name+'</option>'}).join('');var dp=['Computer Science','Mathematics','Physics','Engineering','Business','Arts'].map(function(d){return '<option '+(s&&s.department===d?'selected':'')+'>'+d+'</option>'}).join('');document.getElementById('modal1Content').innerHTML='<div class="modal-hdr"><h2 class="modal-t">'+(s?'Edit':'Add')+' Student</h2><button class="modal-x" onclick="closeModal(\'modal1\')"><i class="fa-solid fa-xmark"></i></button></div><div class="modal-bd"><div class="form-grid"><div class="form-group"><label class="fl">First Name</label><input class="fi" id="mFn" value="'+(s?s.fname:'')+'"></div><div class="form-group"><label class="fl">Last Name</label><input class="fi" id="mLn" value="'+(s?s.lname:'')+'"></div><div class="form-group"><label class="fl">Email</label><input class="fi" type="email" id="mEm" value="'+(s?s.email:'')+'"></div><div class="form-group"><label class="fl">Phone</label><input class="fi" id="mPh" value="'+(s?s.phone:'')+'"></div><div class="form-group"><label class="fl">Course</label><select class="fs" id="mCr"><option value="">Select</option>'+co+'</select></div><div class="form-group"><label class="fl">Department</label><select class="fs" id="mDp"><option value="">Select</option>'+dp+'</select></div><div class="form-group"><label class="fl">GPA</label><input class="fi" type="number" id="mGp" value="'+(s?s.gpa:'')+'" min="0" max="4" step="0.01"></div><div class="form-group"><label class="fl">Status</label><select class="fs" id="mSt"><option '+(s&&s.status==='Active'?'selected':'')+'>Active</option><option '+(s&&s.status==='Inactive'?'selected':'')+'>Inactive</option><option '+(s&&s.status==='Pending'?'selected':'')+'>Pending</option></select></div><div class="form-group full"><label class="fl">Address</label><input class="fi" id="mAd" value="'+(s?s.address:'')+'"></div></div></div><div class="modal-ft"><button class="btn btn-s" onclick="closeModal(\'modal1\')">Cancel</button><button class="btn btn-p" onclick="saveStu()"><i class="fa-solid fa-check"></i> '+(s?'Update':'Save')+'</button></div>';openModal('modal1')}
+function saveStu(){var fn=document.getElementById('mFn').value.trim(),ln=document.getElementById('mLn').value.trim();if(!fn||!ln){toast('Name required','error');return}var d={fname:fn,lname:ln,email:document.getElementById('mEm').value.trim(),phone:document.getElementById('mPh').value.trim(),course:document.getElementById('mCr').value,department:document.getElementById('mDp').value,gpa:parseFloat(document.getElementById('mGp').value)||0,status:document.getElementById('mSt').value,address:document.getElementById('mAd').value.trim(),username:''};var sts=LD('students',[]);if(editId){var i=sts.findIndex(function(s){return s.id===editId});if(i!==-1){d.username=sts[i].username;sts[i]=Object.assign({},sts[i],d);addAct('edit','Updated <strong>'+fn+' '+ln+'</strong>');toast('Updated successfully')}}else{d.id=genId('STU',sts);sts.unshift(d);addAct('add','<strong>'+fn+' '+ln+'</strong> added');toast('Added successfully')}SD('students',sts);closeModal('modal1');renderStuTbl();var nc=document.getElementById('navSC');if(nc)nc.textContent=sts.length}
+function confirmDel(id){var s=LD('students',[]).find(function(x){return x.id===id});if(!s)return;document.getElementById('confirmTitle').textContent='Delete Student';document.getElementById('confirmText').innerHTML='Delete <strong>'+s.fname+' '+s.lname+'</strong>?';delCb=function(){var st=LD('students',[]),dl=st.find(function(x){return x.id===id});SD('students',st.filter(function(x){return x.id!==id}));addAct('remove','<strong>'+dl.fname+' '+dl.lname+'</strong> removed');toast('Deleted','error');renderStuTbl();var nc=document.getElementById('navSC');if(nc)nc.textContent=LD('students',[]).length};document.getElementById('confirmBtn').onclick=function(){delCb();closeModal('confirmModal')};openModal('confirmModal')}
+function expCSV(){var f=getFilStu();if(!f.length){toast('No students','info');return}var csv='ID,First Name,Last Name,Email,Phone,Course,Department,GPA,Status,Address\n';f.forEach(function(s){csv+='"'+s.id+'","'+s.fname+'","'+s.lname+'","'+s.email+'","'+s.phone+'","'+s.course+'","'+s.department+'",'+s.gpa+',"'+s.status+'","'+s.address+'"\n'});var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='students_'+new Date().toISOString().slice(0,10)+'.csv';a.click();toast('Exported '+f.length+' students','info')}
+
+// ============================================================
+// ADMIN COURSES
+// ============================================================
+function admCrs(){var crs=LD('courses',[]),dn=[].concat(new Set(crs.map(function(c){return c.department}))).sort();return '<div class="pg-sec active"><div class="tbl-bar"><div class="tbl-bar-l"><select class="fil-sel" id="fCrsDept"><option value="all">All Departments</option>'+dn.map(function(d){return '<option>'+d+'</option>'}).join('')+'</select></div><button class="btn btn-p" onclick="openCrsMod()"><i class="fa-solid fa-plus"></i> Add Course</button></div><div class="crs-grid">'+crs.map(function(c,i){return crsCardHtml(c,i)}).join('')+'</div></div>'}
+function openCrsMod(){var dp=['Computer Science','Mathematics','Physics','Engineering','Business','Arts'].map(function(d){return '<option>'+d+'</option>'}).join('');document.getElementById('modal1Content').innerHTML='<div class="modal-hdr"><h2 class="modal-t">Add Course</h2><button class="modal-x" onclick="closeModal(\'modal1\')"><i class="fa-solid fa-xmark"></i></button></div><div class="modal-bd"><div class="form-grid"><div class="form-group"><label class="fl">Name</label><input class="fi" id="mcN"></div><div class="form-group"><label class="fl">Code</label><input class="fi" id="mcC"></div><div class="form-group"><label class="fl">Instructor</label><input class="fi" id="mcI"></div><div class="form-group"><label class="fl">Department</label><select class="fs" id="mcD"><option value="">Select</option>'+dp+'</select></div><div class="form-group"><label class="fl">Credits</label><input class="fi" type="number" id="mcCr" value="3" min="1" max="6"></div><div class="form-group"><label class="fl">Capacity</label><input class="fi" type="number" id="mcCap" value="40" min="1"></div></div></div><div class="modal-ft"><button class="btn btn-s" onclick="closeModal(\'modal1\')">Cancel</button><button class="btn btn-p" onclick="saveCrs()"><i class="fa-solid fa-check"></i> Save</button></div>';openModal('modal1')}
+function saveCrs(){var n=document.getElementById('mcN').value.trim(),c=document.getElementById('mcC').value.trim(),i=document.getElementById('mcI').value.trim(),d=document.getElementById('mcD').value;if(!n||!c||!i||!d){toast('Fill all fields','error');return}var crs=LD('courses',[]);if(crs.some(function(x){return x.code===c})){toast('Code exists','error');return}crs.push({name:n,code:c,instructor:i,department:d,credits:parseInt(document.getElementById('mcCr').value)||3,capacity:parseInt(document.getElementById('mcCap').value)||40,enrolled:0,progress:0});SD('courses',crs);addAct('add','Course <strong>'+n+'</strong> created');toast('Course created');closeModal('modal1');navTo('courses')}
+
+// ============================================================
+// ADMIN ATTENDANCE
+// ============================================================
+function admAtt(){var att=LD('attendance',[]),crs=LD('courses',[]);return '<div class="pg-sec active"><div class="tbl-bar"><div class="tbl-bar-l"><input class="fi" type="date" id="attDate" style="width:auto" value="'+new Date().toISOString().slice(0,10)+'"></div><button class="btn btn-p" onclick="markAtt()"><i class="fa-solid fa-check-double"></i> Mark Attendance</button></div><div class="tbl-w"><div class="tbl-s"><table><thead><tr><th>Student</th><th>Course</th><th>Date</th><th>Status</th></tr></thead><tbody>'+att.slice(0,20).map(function(a){var s=LD('students',[]).find(function(x){return x.id===a.studentId});return '<tr><td>'+(s?s.fname+' '+s.lname:'Unknown')+'</td><td>'+a.course+'</td><td>'+a.date+'</td><td>'+badgeHtml(a.status.toLowerCase(),a.status)+'</td></tr>'}).join('')+'</tbody></table></div></div></div>'}
+function markAtt(){var sts=LD('students',[]).filter(function(s){return s.status==='Active'}),dt=document.getElementById('attDate').value;var rows=sts.slice(0,10).map(function(s){return '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--brd)"><span style="font-size:13px;font-weight:500">'+s.fname+' '+s.lname+'</span><div style="display:flex;gap:6px"><button type="button" class="btn btn-sm btn-s att-b" data-s="'+s.id+'" data-v="Present">Present</button><button type="button" class="btn btn-sm btn-s att-b" data-s="'+s.id+'" data-v="Absent">Absent</button><button type="button" class="btn btn-sm btn-s att-b" data-s="'+s.id+'" data-v="Late">Late</button></div></div>'}).join('');document.getElementById('modal1Content').innerHTML='<div class="modal-hdr"><h2 class="modal-t">Mark Attendance — '+dt+'</h2><button class="modal-x" onclick="closeModal(\'modal1\')"><i class="fa-solid fa-xmark"></i></button></div><div class="modal-bd">'+rows+'</div><div class="modal-ft"><button class="btn btn-s" onclick="closeModal(\'modal1\')">Cancel</button><button class="btn btn-p" onclick="saveAtt(\''+dt+'\')"><i class="fa-solid fa-check"></i> Save</button></div>';openModal('modal1');setTimeout(function(){document.querySelectorAll('.att-b').forEach(function(b){b.addEventListener('click',function(){b.parentElement.querySelectorAll('.att-b').forEach(function(x){x.style.background='';x.style.color='';x.style.borderColor='';x.classList.remove('att-btn-sel')});var cl={Present:'var(--ok)',Absent:'var(--danger)',Late:'var(--warn)'};b.style.background=cl[b.dataset.v];b.style.color='#0d0f12';b.style.borderColor=cl[b.dataset.v];b.classList.add('att-btn-sel')})})},50)}
+function saveAtt(dt){var att=LD('attendance',[]);document.querySelectorAll('.att-btn-sel').forEach(function(b){att.unshift({studentId:b.dataset.s,date:dt,status:b.dataset.v,course:LD('students',[]).find(function(s){return s.id===b.dataset.s})?LD('students',[]).find(function(s){return s.id===b.dataset.s}).course:''})});SD('attendance',att);addAct('edit','Attendance marked for '+dt);toast('Attendance saved');closeModal('modal1');navTo('attendance')}
+
+// ============================================================
+// ADMIN GRADES
+// ============================================================
+function admGrd(){var g=LD('grades',[]);return '<div class="pg-sec active"><div class="tbl-bar"><button class="btn btn-p" onclick="openGrdMod()"><i class="fa-solid fa-plus"></i> Add Grade</button></div><div class="tbl-w"><div class="tbl-s"><table><thead><tr><th>Course</th><th>Assignment</th><th>Marks</th><th>Performance</th><th>Grade</th><th>Actions</th></tr></thead><tbody>'+g.map(function(x,i){var p=x.marks/x.total*100;return '<tr><td>'+x.course+'</td><td>'+x.assignment+'</td><td style="font-weight:600">'+x.marks+'/'+x.total+'</td><td><div class="gpa-bar" style="width:80px"><div class="gpa-fill" style="width:'+p+'%;background:'+(p>=80?'var(--ac)':p>=60?'var(--warn)':'var(--danger)')+'"></div></div></td><td>'+badgeHtml(x.grade.startsWith('A')?'active':x.grade.startsWith('B')?'pending':'inactive',x.grade)+'</td><td>'+actsHtml("openGrdMod("+i+")","")+'</td></tr>'}).join('')+'</tbody></table></div></div></div>'}
+function openGrdMod(idx){var g=idx!==undefined?LD('grades',[])[idx]:null,crs=LD('courses',[]);document.getElementById('modal1Content').innerHTML='<div class="modal-hdr"><h2 class="modal-t">'+(g?'Edit':'Add')+' Grade</h2><button class="modal-x" onclick="closeModal(\'modal1\')"><i class="fa-solid fa-xmark"></i></button></div><div class="modal-bd"><div class="form-grid"><div class="form-group"><label class="fl">Course</label><select class="fs" id="mgCr">'+crs.map(function(c){return '<option '+(g&&g.course===c.name?'selected':'')+'>'+c.name+'</option>'}).join('')+'</select></div><div class="form-group"><label class="fl">Assignment</label><input class="fi" id="mgAs" value="'+(g?g.assignment:'')+'"></div><div class="form-group"><label class="fl">Marks</label><input class="fi" type="number" id="mgMk" value="'+(g?g.marks:'')+'" min="0"></div><div class="form-group"><label class="fl">Total</label><input class="fi" type="number" id="mgTt" value="'+(g?g.total:100)+'" min="1"></div></div></div><div class="modal-ft"><button class="btn btn-s" onclick="closeModal(\'modal1\')">Cancel</button><button class="btn btn-p" onclick="saveGrd('+(idx!==undefined?idx:-1)+')"><i class="fa-solid fa-check"></i> Save</button></div>';openModal('modal1')}
+function saveGrd(idx){var mk=parseInt(document.getElementById('mgMk').value)||0,tt=parseInt(document.getElementById('mgTt').value)||100,p=mk/tt;var gr=p>=.95?'A+':p>=.9?'A':p>=.85?'A-':p>=.8?'B+':p>=.75?'B':p>=.7?'B-':p>=.65?'C+':p>=.6?'C':p>=.55?'C-':p>=.5?'D':'F';var gs=LD('grades',[]),d={course:document.getElementById('mgCr').value,assignment:document.getElementById('mgAs').value.trim(),marks:mk,total:tt,grade:gr};if(idx>=0)gs[idx]=d;else gs.push(d);SD('grades',gs);toast('Grade saved');closeModal('modal1');navTo('grades')}
+
+// ============================================================
+// ADMIN ASSIGNMENTS
+// ============================================================
+function admAsn(){var a=LD('assignments',[]);return '<div class="pg-sec active"><div class="tbl-bar"><button class="btn btn-p" onclick="openAsnMod()"><i class="fa-solid fa-plus"></i> Add Assignment</button></div><div class="tbl-w"><div class="tbl-s"><table><thead><tr><th>Title</th><th>Course</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+a.map(function(x,i){return '<tr><td style="font-weight:600">'+x.title+'</td><td>'+x.course+'</td><td>'+x.dueDate+'</td><td>'+badgeHtml(x.status==='Graded'?'active':x.status==='Submitted'?'pending':'inactive',x.status)+'</td><td>'+actsHtml("openAsnMod("+i+")","delAsn("+i+")")+'</td></tr>'}).join('')+'</tbody></table></div></div></div>'}
+function openAsnMod(idx){var a=idx!==undefined?LD('assignments',[])[idx]:null,crs=LD('courses',[]);document.getElementById('modal1Content').innerHTML='<div class="modal-hdr"><h2 class="modal-t">'+(a?'Edit':'Add')+' Assignment</h2><button class="modal-x" onclick="closeModal(\'modal1\')"><i class="fa-solid fa-xmark"></i></button></div><div class="modal-bd"><div class="form-grid"><div class="form-group full"><label class="fl">Title</label><input class="fi" id="maTi" value="'+(a?a.title:'')+'"></div><div class="form-group"><label class="fl">Course</label><select class="fs" id="maCr">'+crs.map(function(c){return '<option '+(a&&a.course===c.name?'selected':'')+'>'+c.name+'</option>'}).join('')+'</select></div><div class="form-group"><label class="fl">Due Date</label><input class="fi" type="date" id="maDu" value="'+(a?a.dueDate:'')+'"></div><div class="form-group full"><label class="fl">Description</label><input class="fi" id="maDe" value="'+(a?a.description:'')+'"></div></div></div><div class="modal-ft"><button class="btn btn-s" onclick="closeModal(\'modal1\')">Cancel</button><button class="btn btn-p" onclick="saveAsn('+(idx!==undefined?idx:-1)+')"><i class="fa-solid fa-check"></i> Save</button></div>';openModal('modal1')}
+function saveAsn(idx){var as=LD('assignments',[]),d={id:idx>=0?as[idx].id:'AS'+Date.now(),title:document.getElementById('maTi').value.trim(),course:document.getElementById('maCr').value,dueDate:document.getElementById('maDu').value,description:document.getElementById('maDe').value.trim(),status:idx>=0?as[idx].status:'Pending'};if(!d.title){toast('Title required','error');return}if(idx>=0)as[idx]=d;else as.push(d);SD('assignments',as);toast('Saved');closeModal('modal1');navTo('assignments')}
+function delAsn(idx){var a=LD('assignments',[])[idx];document.getElementById('confirmTitle').textContent='Delete Assignment';document.getElementById('confirmText').innerHTML='Delete <strong>'+a.title+'</strong>?';delCb=function(){var x=LD('assignments',[]);x.splice(idx,1);SD('assignments',x);toast('Deleted','error');navTo('assignments')};document.getElementById('confirmBtn').onclick=function(){delCb();closeModal('confirmModal')};openModal('confirmModal')}
+
+// ============================================================
+// ADMIN TRAINING
+// ============================================================
+function admTrn(){var t=LD('training',[]);return '<div class="pg-sec active"><div class="tbl-bar"><button class="btn btn-p" onclick="openTrnMod()"><i class="fa-solid fa-plus"></i> Add Training</button></div><div class="tbl-w"><div class="tbl-s"><table><thead><tr><th>Title</th><th>Date</th><th>Duration</th><th>Participants</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+t.map(function(x,i){return '<tr><td style="font-weight:600">'+x.title+'</td><td>'+x.date+'</td><td>'+x.duration+'</td><td>'+x.participants+'</td><td>'+badgeHtml(x.status==='Completed'?'active':'pending',x.status)+'</td><td>'+actsHtml("openTrnMod("+i+")","delTrn("+i+")")+'</td></tr>'}).join('')+'</tbody></table></div></div></div>'}
+function openTrnMod(idx){var t=idx!==undefined?LD('training',[])[idx]:null;document.getElementById('modal1Content').innerHTML='<div class="modal-hdr"><h2 class="modal-t">'+(t?'Edit':'Add')+' Training</h2><button class="modal-x" onclick="closeModal(\'modal1\')"><i class="fa-solid fa-xmark"></i></button></div><div class="modal-bd"><div class="form-grid"><div class="form-group full"><label class="fl">Title</label><input class="fi" id="mtTi" value="'+(t?t.title:'')+'"></div><div class="form-group"><label class="fl">Date</label><input class="fi" type="date" id="mtDa" value="'+(t?t.date:'')+'"></div><div class="form-group"><label class="fl">Duration</label><input class="fi" id="mtDu" value="'+(t?t.duration:'')+'"></div><div class="form-group"><label class="fl">Participants</label><input class="fi" type="number" id="mtPa" value="'+(t?t.participants:0)+'" min="0"></div><div class="form-group"><label class="fl">Status</label><select class="fs" id="mtSt"><option '+(t&&t.status==='Upcoming'?'selected':'')+'>Upcoming</option><option '+(t&&t.status==='Completed'?'selected':'')+'>Completed</option></select></div><div class="form-group full"><label class="fl">Description</label><input class="fi" id="mtDe" value="'+(t?t.description:'')+'"></div></div></div><div class="modal-ft"><button class="btn btn-s" onclick="closeModal(\'modal1\')">Cancel</button><button class="btn btn-p" onclick="saveTrn('+(idx!==undefined?idx:-1)+')"><i class="fa-solid fa-check"></i> Save</button></div>';openModal('modal1')}
+function saveTrn(idx){var t=LD('training',[]),d={id:idx>=0?t[idx].id:'TR'+Date.now(),title:document.getElementById('mtTi').value.trim(),date:document.getElementById('mtDa').value,duration:document.getElementById('mtDu').value.trim(),participants:parseInt(document.getElementById('mtPa').value)||0,status:document.getElementById('mtSt').value,description:document.getElementById('mtDe').value.trim()};if(!d.title){toast('Title required','error');return}if(idx>=0)t[idx]=d;else t.push(d);SD('training',t);toast('Saved');closeModal('modal1');navTo('training')}
+function delTrn(idx){document.getElementById('confirmTitle').textContent='Delete Training';document.getElementById('confirmText').innerHTML='Delete this session?';delCb=function(){var t=LD('training',[]);t.splice(idx,1);SD('training',t);toast('Deleted','error');navTo('training')};document.getElementById('confirmBtn').onclick=function(){delCb();closeModal('confirmModal')};openModal('confirmModal')}
+
+// ============================================================
+// ADMIN CERTIFICATIONS
+// ============================================================
+function admCrt(){var c=LD('certifications',[]);return '<div class="pg-sec active"><div class="tbl-bar"><button class="btn btn-p" onclick="openCrtMod()"><i class="fa-solid fa-plus"></i> Add Certification</button></div><div class="tbl-w"><div class="tbl-s"><table><thead><tr><th>Title</th><th>Issuer</th><th>Date</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+c.map(function(x,i){return '<tr><td style="font-weight:600">'+x.title+'</td><td>'+x.issuer+'</td><td>'+x.date+'</td><td>'+x.expiry+'</td><td>'+badgeHtml(x.status==='Active'?'active':'inactive',x.status)+'</td><td>'+actsHtml("openCrtMod("+i+")","delCrt("+i+")")+'</td></tr>'}).join('')+'</tbody></table></div></div></div>'}
+function openCrtMod(idx){var c=idx!==undefined?LD('certifications',[])[idx]:null;document.getElementById('modal1Content').innerHTML='<div class="modal-hdr"><h2 class="modal-t">'+(c?'Edit':'Add')+' Certification</h2><button class="modal-x" onclick="closeModal(\'modal1\')"><i class="fa-solid fa-xmark"></i></button></div><div class="modal-bd"><div class="form-grid"><div class="form-group full"><label class="fl">Title</label><input class="fi" id="mcrTi" value="'+(c?c.title:'')+'"></div><div class="form-group"><label class="fl">Issuer</label><input class="fi" id="mcrIs" value="'+(c?c.issuer:'')+'"></div><div class="form-group"><label class="fl">Status</label><select class="fs" id="mcrSt"><option '+(c&&c.status==='Active'?'selected':'')+'>Active</option><option '+(c&&c.status==='Expired'?'selected':'')+'>Expired</option></select></div><div class="form-group"><label class="fl">Issue Date</label><input class="fi" type="date" id="mcrDa" value="'+(c?c.date:'')+'"></div><div class="form-group"><label class="fl">Expiry Date</label><input class="fi" type="date" id="mcrEx" value="'+(c?c.expiry:'')+'"></div></div></div><div class="modal-ft"><button class="btn btn-s" onclick="closeModal(\'modal1\')">Cancel</button><button class="btn btn-p" onclick="saveCrt('+(idx!==undefined?idx:-1)+')"><i class="fa-solid fa-check"></i> Save</button></div>';openModal('modal1')}
+function saveCrt(idx){var c=LD('certifications',[]),d={id:idx>=0?c[idx].id:'CR'+Date.now(),title:document.getElementById('mcrTi').value.trim(),issuer:document.getElementById('mcrIs').value.trim(),date:document.getElementById('mcrDa').value,expiry:document.getElementById('mcrEx').value,status:document.getElementById('mcrSt').value};if(!d.title){toast('Title required','error');return}if(idx>=0)c[idx]=d;else c.push(d);SD('certifications',c);toast('Saved');closeModal('modal1');navTo('certifications')}
+function delCrt(idx){document.getElementById('confirmTitle').textContent='Delete Certification';document.getElementById('confirmText').innerHTML='Delete this certification?';delCb=function(){var c=LD('certifications',[]);c.splice(idx,1);SD('certifications',c);toast('Deleted','error');navTo('certifications')};document.getElementById('confirmBtn').onclick=function(){delCb();closeModal('confirmModal')};openModal('confirmModal')}
+
+// ============================================================
+// ADMIN SETTINGS
+// ============================================================
+function admSet(){return '<div class="pg-sec active"><div class="card"><h2 class="card-t" style="margin-bottom:20px">General Settings</h2><div id="setC"></div></div></div>'}
+var setItems=[{n:'Dark Mode',d:'Use dark theme',on:true},{n:'Compact View',d:'Reduce spacing',on:false},{n:'Email Notifications',d:'Email alerts for changes',on:true},{n:'Low GPA Alerts',d:'Alert when GPA below 2.5',on:true},{n:'Activity Logging',d:'Log admin actions',on:true}];
+function initSet(){var c=document.getElementById('setC');if(!c)return;c.innerHTML=setItems.map(function(s){return '<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--brd)"><div><div style="font-size:14px;font-weight:600">'+s.n+'</div><div style="font-size:12px;color:var(--fgm)">'+s.d+'</div></div><button class="toggle '+(s.on?'on':'')+'" onclick="this.classList.toggle(\'on\');toast(\''+s.n+' \'+(this.classList.contains(\'on\')?\'enabled\':\'disabled\'),\'info\')"></button></div>'}).join('')}
+
+// ============================================================
+// STUDENT DASHBOARD
+// ============================================================
+function stuDash(){var me=LD('students',[]).find(function(s){return s.username===CU.username})||{gpa:0,course:'',department:'N/A',status:'Pending',fname:CU.name.split(' ')[0],lname:CU.name.split(' ').slice(1).join('')||''};var att=LD('attendance',[]),gr=LD('grades',[]),as=LD('assignments',[]);var pr=att.filter(function(a){return a.status==='Present'}).length,tot=att.length,pa=as.filter(function(a){return a.status==='Pending'}).length;return '<div class="pg-sec active"><div class="profile-hdr"><div class="profile-av" style="background:'+avCol(CU.name)+'">'+ini(me.fname,me.lname)+'</div><div class="profile-info"><h2>'+CU.name+'</h2><p>'+me.department+(me.course?' &bull; '+me.course:'')+' &bull; '+badgeHtml(me.status.toLowerCase(),me.status)+'</p></div></div><div class="stats"><div class="st-card"><div class="st-ic" style="background:var(--acg);color:var(--ac)"><i class="fa-solid fa-chart-line"></i></div><div class="st-val">'+me.gpa.toFixed(2)+'</div><div class="st-lbl">My GPA</div></div><div class="st-card"><div class="st-ic" style="background:rgba(59,130,246,.12);color:var(--info)"><i class="fa-solid fa-clipboard-check"></i></div><div class="st-val">'+(tot?Math.round(pr/tot*100):0)+'%</div><div class="st-lbl">Attendance</div></div><div class="st-card"><div class="st-ic" style="background:var(--dangers);color:var(--danger)"><i class="fa-solid fa-file-lines"></i></div><div class="st-val">'+pa+'</div><div class="st-lbl">Pending</div></div><div class="st-card"><div class="st-ic" style="background:rgba(245,158,11,.12);color:var(--warn)"><i class="fa-solid fa-trophy"></i></div><div class="st-val">'+gr.filter(function(g){return g.grade.startsWith('A')}).length+'</div><div class="st-lbl">A Grades</div></div></div><div class="charts-row"><div class="card"><div class="card-h"><h3 class="card-t">Grade Performance</h3></div><div class="chart-wrap"><canvas id="stuBarC"></canvas></div></div><div class="card"><div class="card-h"><h3 class="card-t">Attendance</h3></div><div class="chart-wrap"><canvas id="stuAttC"></canvas></div></div></div><div class="card"><div class="card-h"><h3 class="card-t">Upcoming Deadlines</h3></div>'+(as.filter(function(a){return a.status==='Pending'}).length?as.filter(function(a){return a.status==='Pending'}).map(function(a){return '<div class="act-i"><div class="act-ic enroll"><i class="fa-solid fa-file-pen"></i></div><div><div class="act-tx"><strong>'+a.title+'</strong> — '+a.course+'</div><div class="act-tm">Due: '+a.dueDate+'</div></div></div>'}).join(''):'<div class="empty"><p>No pending assignments</p></div>')+'</div></div>'}
+function initStuCharts(){var gr=LD('grades',[]),att=LD('attendance',[]);var c1=document.getElementById('stuBarC');if(c1)new Chart(c1.getContext('2d'),{type:'bar',data:{labels:gr.map(function(g){return g.assignment.length>15?g.assignment.slice(0,15)+'...':g.assignment}),datasets:[{label:'Score %',data:gr.map(function(g){return Math.round(g.marks/g.total*100)}),backgroundColor:gr.map(function(g){return g.marks/g.total>=.8?'rgba(0,212,170,.6)':g.marks/g.total>=.6?'rgba(245,158,11,.6)':'rgba(239,68,68,.6)'}),borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#4a5068',font:{size:10}}},y:{grid:{color:'rgba(35,42,58,.5)'},ticks:{color:'#4a5068',font:{size:10}},beginAtZero:true,max:100}}}});var c2=document.getElementById('stuAttC');if(c2)new Chart(c2.getContext('2d'),{type:'doughnut',data:{labels:['Present','Absent','Late'],datasets:[{data:[att.filter(function(a){return a.status==='Present'}).length,att.filter(function(a){return a.status==='Absent'}).length,att.filter(function(a){return a.status==='Late'}).length],backgroundColor:['#10b981','#ef4444','#f59e0b'],borderColor:'#1a1f2b',borderWidth:3}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom',labels:{color:'#7a8194',boxWidth:12,boxHeight:3,padding:12,font:{size:11}}}}}})}
+
+// ============================================================
+// STUDENT PROFILE
+// ============================================================
+function stuProf(){var me=LD('students',[]).find(function(s){return s.username===CU.username})||{fname:CU.name.split(' ')[0],lname:CU.name.split(' ').slice(1).join('')||'',email:CU.email,phone:'',course:'',department:'',gpa:0,status:'Pending',address:'',id:'N/A'};return '<div class="pg-sec active"><div class="profile-hdr"><div class="profile-av" style="background:'+avCol(CU.name)+'">'+ini(me.fname,me.lname)+'</div><div class="profile-info"><h2>'+me.fname+' '+me.lname+'</h2><p>'+me.department+(me.course?' &bull; '+me.course:'')+'</p></div></div><div class="profile-grid"><div class="profile-field"><label>Student ID</label><div class="val">'+me.id+'</div></div><div class="profile-field"><label>Email</label><div class="val">'+me.email+'</div></div><div class="profile-field"><label>Phone</label><div class="val">'+(me.phone||'Not set')+'</div></div><div class="profile-field"><label>GPA</label><div class="val" style="color:var(--ac);font-size:18px;font-weight:700">'+me.gpa.toFixed(2)+'</div></div><div class="profile-field"><label>Department</label><div class="val">'+(me.department||'N/A')+'</div></div><div class="profile-field"><label>Status</label><div class="val">'+badgeHtml(me.status.toLowerCase(),me.status)+'</div></div><div class="profile-field" style="grid-column:1/-1"><label>Address</label><div class="val">'+(me.address||'Not set')+'</div></div></div><div style="margin-top:20px"><button class="btn btn-p" onclick="editProf()"><i class="fa-solid fa-pen"></i> Update Profile</button></div></div>'}
+function editProf(){var me=LD('students',[]).find(function(s){return s.username===CU.username})||{fname:CU.name.split(' ')[0],lname:CU.name.split(' ').slice(1).join('')||'',phone:'',address:''};document.getElementById('modal1Content').innerHTML='<div class="modal-hdr"><h2 class="modal-t">Update Profile</h2><button class="modal-x" onclick="closeModal(\'modal1\')"><i class="fa-solid fa-xmark"></i></button></div><div class="modal-bd"><div class="form-grid"><div class="form-group"><label class="fl">First Name</label><input class="fi" id="epFn" value="'+me.fname+'"></div><div class="form-group"><label class="fl">Last Name</label><input class="fi" id="epLn" value="'+me.lname+'"></div><div class="form-group"><label class="fl">Phone</label><input class="fi" id="epPh" value="'+(me.phone||'')+'"></div><div class="form-group full"><label class="fl">Address</label><input class="fi" id="epAd" value="'+(me.address||'')+'"></div></div></div><div class="modal-ft"><button class="btn btn-s" onclick="closeModal(\'modal1\')">Cancel</button><button class="btn btn-p" onclick="saveProf()"><i class="fa-solid fa-check"></i> Save</button></div>';openModal('modal1')}
+function saveProf(){var fn=document.getElementById('epFn').value.trim(),ln=document.getElementById('epLn').value.trim();if(!fn||!ln){toast('Name required','error');return}var sts=LD('students',[]),idx=sts.findIndex(function(s){return s.username===CU.username});if(idx>=0){sts[idx].fname=fn;sts[idx].lname=ln;sts[idx].phone=document.getElementById('epPh').value.trim();sts[idx].address=document.getElementById('epAd').value.trim();SD('students',sts)}else{sts.push({id:genId('STU',sts),fname:fn,lname:ln,email:CU.email,phone:document.getElementById('epPh').value.trim(),course:'',department:'',gpa:0,status:'Pending',address:document.getElementById('epAd').value.trim(),username:CU.username});SD('students',sts)}var accs=LD('accounts',[]),ai=accs.findIndex(function(a){return a.username===CU.username});if(ai>=0){accs[ai].name=fn+' '+ln;SD('accounts',accs);CU.name=accs[ai].name}document.getElementById('sbAvatar').textContent=ini(fn,ln);document.getElementById('sbUname').textContent=fn+' '+ln;toast('Profile updated');closeModal('modal1');navTo('profile')}
+
+// ============================================================
+// STUDENT COURSES
+// ============================================================
+function stuCrs(){var me=LD('students',[]).find(function(s){return s.username===CU.username}),crs=LD('courses',[]),mc=me?me.course:null;var en=mc?crs.filter(function(c){return c.name===mc}):[],av=mc?crs.filter(function(c){return c.name!==mc}):crs;return '<div class="pg-sec active"><div class="card"><div class="card-h"><h3 class="card-t">Enrolled Course</h3></div>'+(en.length?'<div class="crs-grid">'+en.map(function(c,i){return crsCardHtml(c,i)}).join('')+'</div>':'<div class="empty"><i class="fa-solid fa-book-open"></i><h3>Not Enrolled</h3><p>Enroll in a course below.</p></div>')+'</div>'+(!mc?'<div class="card"><div class="card-h"><h3 class="card-t">Available Courses</h3></div><div class="crs-grid">'+av.map(function(c,i){return '<div class="crs-card"><div class="crs-banner"><img src="'+CRS_IMG[i%CRS_IMG.length]+'" alt="'+c.name+'" loading="lazy"><div class="crs-code">'+c.code+'</div></div><div class="crs-body"><div class="crs-name">'+c.name+'</div><div class="crs-inst"><i class="fa-solid fa-chalkboard-user"></i> '+c.instructor+'</div><div class="crs-meta"><span><i class="fa-solid fa-users"></i> '+c.enrolled+'/'+c.capacity+'</span><span><i class="fa-solid fa-star"></i> '+c.credits+' Credits</span></div><div style="margin-top:14px"><button class="btn btn-p btn-sm" style="width:100%" onclick="enrollCrs(\''+c.name+'\')"><i class="fa-solid fa-plus"></i> Enroll</button></div></div></div>'}).join('')+'</div></div>':'')+'</div>'}
+function enrollCrs(name){var sts=LD('students',[]),idx=sts.findIndex(function(s){return s.username===CU.username});if(idx>=0){sts[idx].course=name;sts[idx].status='Active';SD('students',sts);var crs=LD('courses',[]),ci=crs.findIndex(function(c){return c.name===name});if(ci>=0){crs[ci].enrolled++;SD('courses',crs)}addAct('enroll','<strong>'+CU.name+'</strong> enrolled in '+name);toast('Enrolled in '+name);navTo('my-courses')}}
+
+// ============================================================
+// STUDENT ATTENDANCE
+// ============================================================
+function stuAtt(){var att=LD('attendance',[]),pr=att.filter(function(a){return a.status==='Present'}).length,ab=att.filter(function(a){return a.status==='Absent'}).length,la=att.filter(function(a){return a.status==='Late'}).length,tot=att.length;var days=new Date(2025,1,0).getDate(),am={};att.forEach(function(a){am[a.date]=a.status});var cal='';['S','M','T','W','T','F','S'].forEach(function(d){cal+='<div class="cal-cell empty" style="font-weight:700;font-size:10px;color:var(--fgd)">'+d+'</div>'});for(var d=1;d<=days;d++){var ds='2025-01-'+String(d).padStart(2,'0');cal+='<div class="cal-cell '+(am[ds]?am[ds].toLowerCase():'')+'">'+d+'</div>'}return '<div class="pg-sec active"><div class="att-stats"><div class="att-stat ok"><div class="num">'+pr+'</div><div class="lbl">Present</div></div><div class="att-stat wrn"><div class="num">'+la+'</div><div class="lbl">Late</div></div><div class="att-stat dng"><div class="num">'+ab+'</div><div class="lbl">Absent</div></div></div><div class="card"><div class="card-h"><h3 class="card-t">January 2025 — '+(tot?Math.round(pr/tot*100):0)+'%</h3></div><div class="cal-grid">'+cal+'</div></div><div class="card" style="margin-top:0"><div class="card-h"><h3 class="card-t">Records</h3></div><div class="tbl-w"><div class="tbl-s"><table><thead><tr><th>Date</th><th>Course</th><th>Status</th></tr></thead><tbody>'+att.map(function(a){return '<tr><td>'+a.date+'</td><td>'+a.course+'</td><td>'+badgeHtml(a.status.toLowerCase(),a.status)+'</td></tr>'}).join('')+'</tbody></table></div></div></div></div>'}
+
+// ============================================================
+// STUDENT GRADES
+// ============================================================
+function stuGrd(){var g=LD('grades',[]),av=g.length?(g.reduce(function(s,x){return s+x.marks/x.total*100},0)/g.length).toFixed(1):'0';return '<div class="pg-sec active"><div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="st-card"><div class="st-ic" style="background:var(--acg);color:var(--ac)"><i class="fa-solid fa-chart-line"></i></div><div class="st-val">'+av+'%</div><div class="st-lbl">Average</div></div><div class="st-card"><div class="st-ic" style="background:rgba(245,158,11,.12);color:var(--warn)"><i class="fa-solid fa-trophy"></i></div><div class="st-val">'+g.filter(function(x){return x.grade.startsWith('A')}).length+'</div><div class="st-lbl">A Grades</div></div><div class="st-card"><div class="st-ic" style="background:rgba(59,130,246,.12);color:var(--info)"><i class="fa-solid fa-list"></i></div><div class="st-val">'+g.length+'</div><div class="st-lbl">Total</div></div></div><div class="tbl-w"><div class="tbl-s"><table><thead><tr><th>Course</th><th>Assignment</th><th>Marks</th><th>Grade</th></tr></thead><tbody>'+g.map(function(x){var p=x.marks/x.total*100;return '<tr><td>'+x.course+'</td><td>'+x.assignment+'</td><td><div style="display:flex;align-items:center;gap:10px"><span style="font-weight:600">'+x.marks+'/'+x.total+'</span><div class="gpa-bar" style="width:100px"><div class="gpa-fill" style="width:'+p+'%;background:'+(p>=80?'var(--ac)':p>=60?'var(--warn)':'var(--danger)')+'"></div></div></div></td><td>'+badgeHtml(x.grade.startsWith('A')?'active':x.grade.startsWith('B')?'pending':'inactive',x.grade)+'</td></tr>'}).join('')+'</tbody></table></div></div></div>'}
+
+// ============================================================
+// STUDENT ASSIGNMENTS
+// ============================================================
+function stuAsn(){var a=LD('assignments',[]);return '<div class="pg-sec active"><div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="st-card"><div class="st-ic" style="background:var(--dangers);color:var(--danger)"><i class="fa-solid fa-clock"></i></div><div class="st-val">'+a.filter(function(x){return x.status==='Pending'}).length+'</div><div class="st-lbl">Pending</div></div><div class="st-card"><div class="st-ic" style="background:rgba(245,158,11,.12);color:var(--warn)"><i class="fa-solid fa-paper-plane"></i></div><div class="st-val">'+a.filter(function(x){return x.status==='Submitted'}).length+'</div><div class="st-lbl">Submitted</div></div><div class="st-card"><div class="st-ic" style="background:var(--acg);color:var(--ac)"><i class="fa-solid fa-check-circle"></i></div><div class="st-val">'+a.filter(function(x){return x.status==='Graded'}).length+'</div><div class="st-lbl">Graded</div></div></div><div class="tbl-w"><div class="tbl-s"><table><thead><tr><th>Title</th><th>Course</th><th>Due</th><th>Status</th><th>Action</th></tr></thead><tbody>'+a.map(function(x,i){return '<tr><td style="font-weight:600">'+x.title+'</td><td>'+x.course+'</td><td>'+x.dueDate+'</td><td>'+badgeHtml(x.status==='Graded'?'active':x.status==='Submitted'?'pending':'inactive',x.status)+'</td><td>'+(x.status==='Pending'?'<button class="btn btn-p btn-sm" onclick="subAsn('+i+')"><i class="fa-solid fa-paper-plane"></i> Submit</button>':x.status==='Graded'?'<span style="font-weight:600;color:var(--ac)">'+x.marks+'/'+x.total+'</span>':'<span style="color:var(--fgd)">—</span>')+'</td></tr>'}).join('')+'</tbody></table></div></div></div>'}
+function subAsn(i){var a=LD('assignments',[]);a[i].status='Submitted';SD('assignments',a);toast('Submitted');navTo('my-assignments')}
+
+// ============================================================
+// STUDENT TRAINING & CERTS
+// ============================================================
+function stuTrn(){var t=LD('training',[]);return '<div class="pg-sec active"><div class="tbl-w"><div class="tbl-s"><table><thead><tr><th>Title</th><th>Date</th><th>Duration</th><th>Participants</th><th>Status</th></tr></thead><tbody>'+t.map(function(x){return '<tr><td style="font-weight:600">'+x.title+'</td><td>'+x.date+'</td><td>'+x.duration+'</td><td>'+x.participants+'</td><td>'+badgeHtml(x.status==='Completed'?'active':'pending',x.status)+'</td></tr>'}).join('')+'</tbody></table></div></div></div>'}
+function stuCrt(){var c=LD('certifications',[]);return '<div class="pg-sec active"><div class="tbl-w"><div class="tbl-s"><table><thead><tr><th>Title</th><th>Issuer</th><th>Issue Date</th><th>Expiry</th><th>Status</th></tr></thead><tbody>'+c.map(function(x){return '<tr><td style="font-weight:600">'+x.title+'</td><td>'+x.issuer+'</td><td>'+x.date+'</td><td>'+x.expiry+'</td><td>'+badgeHtml(x.status==='Active'?'active':'inactive',x.status)+'</td></tr>'}).join('')+'</tbody></table></div></div></div>'}
+
+// ============================================================
+// MODAL & KEYBOARD
+// ============================================================
+document.querySelectorAll('.modal-ov').forEach(function(ov){ov.addEventListener('click',function(e){if(e.target===ov)closeModal(ov.id)})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.modal-ov.open').forEach(function(m){closeModal(m.id)})});
+</script>
+</body>
+</html>
